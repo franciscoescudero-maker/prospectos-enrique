@@ -57,6 +57,10 @@
         <button type="button" onclick="exportarCSV()" class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-orange-400/40 bg-orange-500/20 text-orange-200 hover:bg-orange-500/30 transition">
           ⬇ CSV
         </button>
+        <label class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-cyan-400/40 bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30 transition cursor-pointer">
+          ⬆ Importar CSV
+          <input type="file" accept=".csv,text/csv" onchange="importarCSV(event)" class="hidden" />
+        </label>
       </div>
     </header>
 
@@ -350,6 +354,91 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    }
+
+    function parsearLineaCSV(linea) {
+      const celdas = [];
+      let actual = "";
+      let enComillas = false;
+      for (let i = 0; i < linea.length; i++) {
+        const ch = linea[i];
+        if (ch === '"') {
+          if (enComillas && linea[i + 1] === '"') {
+            actual += '"';
+            i++;
+          } else {
+            enComillas = !enComillas;
+          }
+        } else if (ch === "," && !enComillas) {
+          celdas.push(actual);
+          actual = "";
+        } else {
+          actual += ch;
+        }
+      }
+      celdas.push(actual);
+      return celdas;
+    }
+
+    function importarCSV(event) {
+      const archivo = event && event.target && event.target.files && event.target.files[0];
+      if (!archivo) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const texto = String(reader.result || "").replace(/^\uFEFF/, "");
+          const lineas = texto.split(/\r?\n/).filter(l => l.trim() !== "");
+          if (lineas.length <= 1) return;
+
+          const encabezados = parsearLineaCSV(lineas[0]).map(h => h.trim().toLowerCase());
+          const idxProspecto = encabezados.findIndex(h => h.includes("prospecto"));
+          const idxContacto = encabezados.findIndex(h => h.includes("contacto"));
+          const idxUbicacion = encabezados.findIndex(h => h.includes("ubicacion") || h.includes("ubicación"));
+          const idxAsunto = encabezados.findIndex(h => h.includes("asunto"));
+          const idxFecha = encabezados.findIndex(h => h.includes("fecha"));
+          const idxPrioridad = encabezados.findIndex(h => h.includes("prioridad"));
+          const idxAccion = encabezados.findIndex(h => h.includes("accion") || h.includes("acción"));
+          const idxHecho = encabezados.findIndex(h => h.includes("contactado") || h.includes("hecho"));
+
+          const existentes = new Set(
+            items.map(x => `${(x.prospecto || "").toLowerCase()}|${(x.fecha || "").toLowerCase()}|${(x.accion || "").toLowerCase()}`)
+          );
+
+          let agregados = 0;
+          for (let i = 1; i < lineas.length; i++) {
+            const cols = parsearLineaCSV(lineas[i]);
+            const prospecto = (cols[idxProspecto >= 0 ? idxProspecto : 0] || "").trim();
+            const accion = (cols[idxAccion >= 0 ? idxAccion : 6] || "").trim();
+            if (!prospecto && !accion) continue;
+
+            const fecha = (cols[idxFecha >= 0 ? idxFecha : 4] || hoyISO()).trim();
+            const clave = `${prospecto.toLowerCase()}|${fecha.toLowerCase()}|${accion.toLowerCase()}`;
+            if (existentes.has(clave)) continue;
+
+            existentes.add(clave);
+            items.push({
+              id: "P-" + Date.now() + "-" + i,
+              prospecto,
+              contacto: (cols[idxContacto >= 0 ? idxContacto : 1] || "").trim(),
+              ubicacion: (cols[idxUbicacion >= 0 ? idxUbicacion : 2] || "").trim(),
+              asunto: (cols[idxAsunto >= 0 ? idxAsunto : 3] || "").trim(),
+              fecha,
+              prioridad: (cols[idxPrioridad >= 0 ? idxPrioridad : 5] || "Media").trim() || "Media",
+              accion,
+              hecho: /^(si|sí|true|1)$/i.test((cols[idxHecho >= 0 ? idxHecho : 7] || "").trim())
+            });
+            agregados++;
+          }
+
+          if (agregados > 0) {
+            guardarStorage();
+            render();
+          }
+        } catch (_) {}
+        event.target.value = "";
+      };
+      reader.readAsText(archivo, "utf-8");
     }
 
     function render() {
