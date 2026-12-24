@@ -1,554 +1,303 @@
 <!DOCTYPE html>
-<html lang="es-MX">
+<html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recordatorios de Prospectos | Alertas Diarias</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #133B4E 0%, #0A2533 55%, #071A24 100%);
-      color: #E2E8F0;
-    }
-    .panel-oscuro {
-      background: rgba(15, 44, 59, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      box-shadow: 0 12px 30px rgba(2, 12, 18, 0.35);
-    }
-    .input-oscuro {
-      background: #0A222E;
-      border: 1px solid #255369;
-      color: #F8FAFC;
-    }
-    .input-oscuro::placeholder { color: #7DA2B5; }
-    .input-oscuro:focus {
-      outline: none;
-      border-color: #06B6D4;
-      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.22);
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prospectos y Clientes - Radar 2027 (Zona Sur)</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --card-2: #0b1220; --text: #f8fafc;
+    --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; --border: #334155;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  h1 { font-size: 1.25rem; margin: 0; }
+  .sub { color: var(--muted); font-size: 0.85rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, .btn, a.btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.88rem; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+  a.icon-btn { padding: 7px 10px; font-size: 1rem; line-height: 1; background: #0f2942; border-color: #38bdf8; color: #e0f2fe; }
+  button.primary { background: var(--accent); color: #062033; font-weight: 600; border: none; }
+  button.ok { background: #14532d; border-color: #22c55e; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
+  .kpi .val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+  input, select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 0.9rem; }
+  .hitos-box { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--card-2); border: 1px dashed var(--border); display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .hito { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  .hito-head { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 8px; }
+  .hito-head input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--ok); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; background: var(--card-2); position: sticky; top: 0; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.75rem; margin: 1px; border: 1px solid var(--border); }
+  .badge.done { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+  .badge.open { background: #451a03; border-color: #f59e0b; color: #fef3c7; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .table-wrap { overflow-x: auto; max-height: 520px; }
+  .note { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+</style>
 </head>
-<body class="min-h-screen">
-  <div class="max-w-5xl mx-auto px-4 py-6 sm:px-6">
-    <!-- Encabezado -->
-    <header class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-700/50 mb-1.5">
-          Enrique Escudero
-        </span>
-        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-          Prospectos/Clientes
-        </h1>
-        <p class="text-sm text-slate-500 mt-0.5">
-          Seguimiento simple con alertas de sonido y escritorio para contactar clientes nuevos.
-        </p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btnAlarma" type="button" onclick="toggleAlarma()" class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-cyan-500/30 bg-cyan-950/70 text-cyan-200 hover:bg-cyan-900/70 transition">
-          🔔 Alarma: ON
-        </button>
-        <button type="button" onclick="probarCampanilla()" class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-600 bg-slate-900/70 text-slate-100 hover:bg-slate-800 transition">
-          ♫ Probar
-        </button>
-        <button type="button" onclick="exportarCSV()" class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-orange-400/40 bg-orange-500/20 text-orange-200 hover:bg-orange-500/30 transition">
-          ⬇ CSV
-        </button>
-        <label class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-cyan-400/40 bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30 transition cursor-pointer">
-          ⬆ Importar CSV
-          <input type="file" accept=".csv,text/csv" onchange="importarCSV(event)" class="hidden" />
-        </label>
-      </div>
-    </header>
-
-    <!-- Banner de alertas activas -->
-    <section id="panelAlertas" class="hidden bg-amber-950/75 border border-amber-400/50 rounded-2xl p-4 mb-5 shadow-sm">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <h2 class="text-sm font-bold text-amber-200 flex items-center gap-2">
-          <span>⏰</span>
-          <span id="tituloAlertas">Alertas de contacto para hoy o vencidas</span>
-        </h2>
-        <button type="button" onclick="pedirPermisoNotificaciones()" class="text-xs font-semibold text-orange-300 underline">
-          Activar avisos del navegador
-        </button>
-      </div>
-      <ul id="listaAlertas" class="space-y-2"></ul>
-    </section>
-
-    <!-- KPIs rápidos -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-      <div class="panel-oscuro rounded-2xl p-4">
-        <div class="text-xs font-bold uppercase text-cyan-300/80">Activos</div>
-        <div id="kpiActivos" class="text-2xl font-extrabold text-white mt-1">0</div>
-      </div>
-      <div class="panel-oscuro rounded-2xl p-4">
-        <div class="text-xs font-bold uppercase text-rose-400">Vencidos</div>
-        <div id="kpiVencidos" class="text-2xl font-extrabold text-rose-400 mt-1">0</div>
-      </div>
-      <div class="panel-oscuro rounded-2xl p-4">
-        <div class="text-xs font-bold uppercase text-orange-400">Para hoy</div>
-        <div id="kpiHoy" class="text-2xl font-extrabold text-orange-400 mt-1">0</div>
-      </div>
-      <div class="panel-oscuro rounded-2xl p-4">
-        <div class="text-xs font-bold uppercase text-emerald-400">Contactados</div>
-        <div id="kpiListos" class="text-2xl font-extrabold text-emerald-400 mt-1">0</div>
-      </div>
-    </section>
-
-    <!-- Formulario rápido de prospecto -->
-    <section class="panel-oscuro rounded-2xl p-5 mb-5">
-      <h2 class="text-base font-bold text-white mb-3">Agregar prospecto o recordatorio</h2>
-      <form id="formProspecto" onsubmit="guardarProspecto(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <input type="hidden" id="editId" />
-        <div class="lg:col-span-2">
-          <label class="block text-xs font-semibold text-sky-200/85 mb-1">Prospecto / Empresa *</label>
-          <input id="prospecto" type="text" required placeholder="Ej. Comayma / Planta Mérida" class="input-oscuro w-full px-3 py-2 rounded-xl text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-sky-200/85 mb-1">Contacto / Tel / Correo</label>
-          <input id="contacto" type="text" placeholder="Ej. Gary / 999..." class="input-oscuro w-full px-3 py-2 rounded-xl text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-sky-200/85 mb-1">Fecha de contacto *</label>
-          <input id="fecha" type="date" required class="input-oscuro w-full px-3 py-2 rounded-xl text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-sky-200/85 mb-1">Prioridad</label>
-          <select id="prioridad" class="input-oscuro w-full px-3 py-2 rounded-xl text-sm">
-            <option value="Alta">Alta</option>
-            <option value="Media" selected>Media</option>
-            <option value="Baja">Baja</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-sky-200/85 mb-1">Ubicación</label>
-          <input id="ubicacion" type="text" placeholder="Ej. Guatemala / Mérida" class="input-oscuro w-full px-3 py-2 rounded-xl text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-sky-200/85 mb-1">Asunto</label>
-          <input id="asunto" type="text" placeholder="Ej. Cotización / Refacciones" class="input-oscuro w-full px-3 py-2 rounded-xl text-sm" />
-        </div>
-        <div class="sm:col-span-2 lg:col-span-3">
-          <label class="block text-xs font-semibold text-sky-200/85 mb-1">Qué hacer / Nota rápida *</label>
-          <input id="accion" type="text" required placeholder="Ej. Llamar para presentar línea de refacciones y pedir correo" class="input-oscuro w-full px-3 py-2 rounded-xl text-sm" />
-        </div>
-        <div class="flex items-end gap-2">
-          <button type="submit" id="btnGuardar" class="flex-1 px-4 py-2 rounded-xl text-sm font-bold bg-orange-500 text-slate-950 hover:bg-orange-400 transition">
-            Guardar
-          </button>
-          <button type="button" id="btnCancelarEdicion" onclick="cancelarEdicion()" class="hidden px-3 py-2 rounded-xl text-sm font-semibold border border-slate-600 bg-slate-900 text-slate-200 hover:bg-slate-800">
-            ✕
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <!-- Filtros y lista -->
-    <section class="panel-oscuro rounded-2xl p-5">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-        <div class="flex flex-wrap gap-2">
-          <button type="button" data-filtro="activos" onclick="setFiltro('activos')" class="filtro-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950">Activos</button>
-          <button type="button" data-filtro="alertas" onclick="setFiltro('alertas')" class="filtro-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/80 text-sky-200 border border-cyan-500/25 hover:bg-slate-800">Hoy / Vencidos</button>
-          <button type="button" data-filtro="listos" onclick="setFiltro('listos')" class="filtro-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/80 text-sky-200 border border-cyan-500/25 hover:bg-slate-800">Contactados</button>
-          <button type="button" data-filtro="todos" onclick="setFiltro('todos')" class="filtro-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/80 text-sky-200 border border-cyan-500/25 hover:bg-slate-800">Todos</button>
-        </div>
-        <input id="buscar" type="search" oninput="render()" placeholder="Buscar prospecto..." class="input-oscuro px-3 py-2 rounded-xl text-sm w-full sm:w-64" />
-      </div>
-
-      <div id="listaProspectos" class="space-y-3"></div>
-    </section>
-  </div>
-
-  <script>
-    const STORAGE_KEY = "prospectos_recordatorios_v1";
-    const ALARM_KEY = "prospectos_alarma_on_v1";
-    let items = [];
-    let filtroActual = "activos";
-    let alarmaOn = true;
-    let ultimaFirmaAlerta = "";
-
-    function hoyISO() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-
-    function cargar() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        items = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(items)) items = [];
-      } catch (_) {
-        items = [];
-      }
-      try {
-        const flag = localStorage.getItem(ALARM_KEY);
-        alarmaOn = flag === null ? true : flag === "1";
-      } catch (_) {
-        alarmaOn = true;
-      }
-      actualizarBotonAlarma();
-    }
-
-    function guardarStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-      } catch (_) {}
-    }
-
-    function actualizarBotonAlarma() {
-      const btn = document.getElementById("btnAlarma");
-      btn.textContent = alarmaOn ? "🔔 Alarma: ON" : "🔕 Alarma: OFF";
-    }
-
-    function toggleAlarma() {
-      alarmaOn = !alarmaOn;
-      try { localStorage.setItem(ALARM_KEY, alarmaOn ? "1" : "0"); } catch (_) {}
-      actualizarBotonAlarma();
-      if (alarmaOn) probarCampanilla();
-    }
-
-    function probarCampanilla() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        [880, 1174.66].forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.16);
-          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + i * 0.16 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.16 + 0.42);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.16);
-          osc.stop(ctx.currentTime + i * 0.16 + 0.45);
-        });
-        setTimeout(() => ctx.close && ctx.close().catch(() => {}), 1200);
-      } catch (_) {}
-    }
-
-    function pedirPermisoNotificaciones() {
-      if (!("Notification" in window)) return;
-      Notification.requestPermission().then((perm) => {
-        if (perm === "granted") {
-          new Notification("Recordatorios de Prospectos", { body: "Avisos activados para tus contactos del día." });
-        }
-      }).catch(() => {});
-    }
-
-    function guardarProspecto(e) {
-      e.preventDefault();
-      const editId = document.getElementById("editId").value.trim();
-      const registro = {
-        id: editId || ("P-" + Date.now()),
-        prospecto: document.getElementById("prospecto").value.trim(),
-        contacto: document.getElementById("contacto").value.trim(),
-        ubicacion: document.getElementById("ubicacion").value.trim(),
-        asunto: document.getElementById("asunto").value.trim(),
-        fecha: document.getElementById("fecha").value,
-        prioridad: document.getElementById("prioridad").value,
-        accion: document.getElementById("accion").value.trim(),
-        hecho: false
-      };
-
-      if (editId) {
-        items = items.map(x => x.id === editId ? { ...x, ...registro, hecho: x.hecho } : x);
-      } else {
-        items.unshift(registro);
-      }
-
-      guardarStorage();
-      cancelarEdicion();
-      render();
-    }
-
-    function editarProspecto(id) {
-      const r = items.find(x => x.id === id);
-      if (!r) return;
-      document.getElementById("editId").value = r.id;
-      document.getElementById("prospecto").value = r.prospecto;
-      document.getElementById("contacto").value = r.contacto || "";
-      document.getElementById("ubicacion").value = r.ubicacion || "";
-      document.getElementById("asunto").value = r.asunto || "";
-      document.getElementById("fecha").value = r.fecha || hoyISO();
-      document.getElementById("prioridad").value = r.prioridad || "Media";
-      document.getElementById("accion").value = r.accion || "";
-      document.getElementById("btnGuardar").textContent = "Actualizar";
-      document.getElementById("btnCancelarEdicion").classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function cancelarEdicion() {
-      document.getElementById("formProspecto").reset();
-      document.getElementById("editId").value = "";
-      document.getElementById("fecha").value = hoyISO();
-      document.getElementById("btnGuardar").textContent = "Guardar";
-      document.getElementById("btnCancelarEdicion").classList.add("hidden");
-    }
-
-    function marcarHecho(id) {
-      items = items.map(x => x.id === id ? { ...x, hecho: !x.hecho } : x);
-      guardarStorage();
-      render();
-    }
-
-    function posponerManana(id) {
-      const d = new Date();
-      d.setDate(d.getDate() + 1);
-      const manana = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      items = items.map(x => x.id === id ? { ...x, fecha: manana, hecho: false } : x);
-      guardarStorage();
-      render();
-    }
-
-    function borrarProspecto(id) {
-      items = items.filter(x => x.id !== id);
-      guardarStorage();
-      render();
-    }
-
-    function setFiltro(f) {
-      filtroActual = f;
-      document.querySelectorAll(".filtro-btn").forEach(btn => {
-        const activo = btn.dataset.filtro === f;
-        btn.className = activo
-          ? "filtro-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950"
-          : "filtro-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/80 text-sky-200 border border-cyan-500/25 hover:bg-slate-800";
-      });
-      render();
-    }
-
-    function escapar(s) {
-      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function extraerCorreo(texto) {
-      const m = String(texto || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
-      return m ? m[0] : "";
-    }
-
-    function construirUrlCorreo(r) {
-      const correo = extraerCorreo(r.contacto) || extraerCorreo(r.accion);
-      const prospecto = String(r.prospecto || "").split("/")[0].trim();
-      const consulta = correo || prospecto || "";
-      return `https://mail.google.com/mail/u/0/#search/${encodeURIComponent(consulta)}`;
-    }
-
-    function exportarCSV() {
-      const encabezados = ["Prospecto", "Contacto", "Ubicacion", "Asunto", "Fecha", "Prioridad", "Accion", "Contactado"];
-      const filas = items.map(x => [x.prospecto, x.contacto, x.ubicacion, x.asunto, x.fecha, x.prioridad, x.accion, x.hecho ? "Si" : "No"]);
-      const csv = [encabezados, ...filas]
-        .map(fila => fila.map(celda => `"${String(celda ?? "").replace(/"/g, '""')}"`).join(","))
-        .join("\r\n");
-      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `recordatorios_prospectos_${hoyISO()}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    function parsearLineaCSV(linea) {
-      const celdas = [];
-      let actual = "";
-      let enComillas = false;
-      for (let i = 0; i < linea.length; i++) {
-        const ch = linea[i];
-        if (ch === '"') {
-          if (enComillas && linea[i + 1] === '"') {
-            actual += '"';
-            i++;
-          } else {
-            enComillas = !enComillas;
-          }
-        } else if (ch === "," && !enComillas) {
-          celdas.push(actual);
-          actual = "";
-        } else {
-          actual += ch;
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Prospectos y Clientes - Radar 2027</h1>
+      <div class="sub">CSV de 8 columnas + 3 hitos efectivos independientes (Visitas, Diagnosticos, Cotizaciones)</div>
+    </div>
+    <div class="bar">
+      <button class="primary" onclick="exportProspectosCSV()">CSV Prospectos</button>
+      <button class="ok" onclick="exportRadarRegistrosCSV()">CSV Radar 2027 (A:N)</button>
+      <label class="btn" style="margin:0;">Importar CSV <input type="file" id="csvFile" accept=".csv,.txt" style="display:none" onchange="importCSV(event)" /></label>
+    </div>
+  </header>
+  <div class="kpis" id="kpis"></div>
+  <section class="panel">
+    <h2 style="font-size:1rem;margin:0 0 10px 0;" id="formTitle">Nuevo / Editar prospecto</h2>
+    <input type="hidden" id="editId" />
+    <div class="grid">
+      <div><label>Prospecto</label><input id="prospecto" placeholder="Ej. Cargill Planta Tizimin" /></div>
+      <div><label>Contacto</label><input id="contacto" placeholder="Nombre / tel / correo" /></div>
+      <div><label>Ubicacion</label><input id="ubicacion" placeholder="Ej. Merida, Yuc" /></div>
+      <div><label>Asunto</label><input id="asunto" placeholder="Ej. Cotizacion / equipo" /></div>
+      <div><label>Fecha</label><input type="date" id="fecha" /></div>
+      <div><label>Prioridad</label><select id="prioridad"><option value="Alta">Alta</option><option value="Media" selected>Media</option><option value="Baja">Baja</option></select></div>
+      <div><label>Accion</label><input id="accion" placeholder="Proximo paso" /></div>
+      <div><label>Contactado</label><select id="contactado"><option value="No">No</option><option value="Si">Si</option></select></div>
+    </div>
+    <div class="hitos-box">
+      <div class="hito"><div class="hito-head"><input type="checkbox" id="visitaOk" /><span>Visita a planta efectiva</span></div><label>Fecha visita</label><input type="date" id="visitaFecha" /></div>
+      <div class="hito"><div class="hito-head"><input type="checkbox" id="diagOk" /><span>Diagnostico tecnico efectivo</span></div><label>Fecha diagnostico</label><input type="date" id="diagFecha" /></div>
+      <div class="hito"><div class="hito-head"><input type="checkbox" id="cotOk" /><span>Cotizacion enviada efectiva</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><div><label>Fecha cotiz.</label><input type="date" id="cotFecha" /></div><div><label>Monto ($)</label><input type="number" id="cotMonto" min="0" step="100" placeholder="0" /></div></div></div>
+    </div>
+    <div class="bar" style="margin-top:12px;">
+      <button class="primary" onclick="saveProspecto()">Guardar prospecto</button>
+      <button onclick="clearForm()">Limpiar</button>
+      <label style="display:inline-flex;align-items:center;gap:6px;margin:0 0 0 8px;cursor:pointer;"><input type="checkbox" id="filtroAbiertos" onchange="render()" />Solo abiertos (pendientes de completar 3 hitos)</label>
+    </div>
+    <div class="note">Cada hito se registra por separado: aunque marques una visita o diagnostico como efectivo, el prospecto sigue abierto hasta completar los 3 o cerrarlo.</div>
+  </section>
+  <section class="panel"><div class="table-wrap"><table><thead><tr><th>Prospecto / Ubicacion</th><th>Contacto</th><th>Asunto / Accion</th><th>Fecha</th><th>Prioridad</th><th>Contactado</th><th>Hitos 2027 (3/3)</th><th>Acciones</th></tr></thead><tbody id="tbody"></tbody></table></div></section>
+</div>
+<script>
+const STORAGE_KEY = "prospectos_radar_2027_v2";
+const LEGACY_KEYS = ["prospectos_radar_2027_v1", "prospectos_radar_2027", "prospectos_enrique_v1"];
+let rows = loadRows();
+function loadRows() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+    for (let i = 0; i < LEGACY_KEYS.length; i++) {
+      const oldRaw = localStorage.getItem(LEGACY_KEYS[i]);
+      if (oldRaw) {
+        const parsed = JSON.parse(oldRaw);
+        if (Array.isArray(parsed) && parsed.length) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          return parsed;
         }
       }
-      celdas.push(actual);
-      return celdas;
     }
-
-    function importarCSV(event) {
-      const archivo = event && event.target && event.target.files && event.target.files[0];
-      if (!archivo) return;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const texto = String(reader.result || "").replace(/^\uFEFF/, "");
-          const lineas = texto.split(/\r?\n/).filter(l => l.trim() !== "");
-          if (lineas.length <= 1) return;
-
-          const encabezados = parsearLineaCSV(lineas[0]).map(h => h.trim().toLowerCase());
-          const idxProspecto = encabezados.findIndex(h => h.includes("prospecto"));
-          const idxContacto = encabezados.findIndex(h => h.includes("contacto"));
-          const idxUbicacion = encabezados.findIndex(h => h.includes("ubicacion") || h.includes("ubicación"));
-          const idxAsunto = encabezados.findIndex(h => h.includes("asunto"));
-          const idxFecha = encabezados.findIndex(h => h.includes("fecha"));
-          const idxPrioridad = encabezados.findIndex(h => h.includes("prioridad"));
-          const idxAccion = encabezados.findIndex(h => h.includes("accion") || h.includes("acción"));
-          const idxHecho = encabezados.findIndex(h => h.includes("contactado") || h.includes("hecho"));
-
-          const existentes = new Set(
-            items.map(x => `${(x.prospecto || "").toLowerCase()}|${(x.fecha || "").toLowerCase()}|${(x.accion || "").toLowerCase()}`)
-          );
-
-          let agregados = 0;
-          for (let i = 1; i < lineas.length; i++) {
-            const cols = parsearLineaCSV(lineas[i]);
-            const prospecto = (cols[idxProspecto >= 0 ? idxProspecto : 0] || "").trim();
-            const accion = (cols[idxAccion >= 0 ? idxAccion : 6] || "").trim();
-            if (!prospecto && !accion) continue;
-
-            const fecha = (cols[idxFecha >= 0 ? idxFecha : 4] || hoyISO()).trim();
-            const clave = `${prospecto.toLowerCase()}|${fecha.toLowerCase()}|${accion.toLowerCase()}`;
-            if (existentes.has(clave)) continue;
-
-            existentes.add(clave);
-            items.push({
-              id: "P-" + Date.now() + "-" + i,
-              prospecto,
-              contacto: (cols[idxContacto >= 0 ? idxContacto : 1] || "").trim(),
-              ubicacion: (cols[idxUbicacion >= 0 ? idxUbicacion : 2] || "").trim(),
-              asunto: (cols[idxAsunto >= 0 ? idxAsunto : 3] || "").trim(),
-              fecha,
-              prioridad: (cols[idxPrioridad >= 0 ? idxPrioridad : 5] || "Media").trim() || "Media",
-              accion,
-              hecho: /^(si|sí|true|1)$/i.test((cols[idxHecho >= 0 ? idxHecho : 7] || "").trim())
-            });
-            agregados++;
-          }
-
-          if (agregados > 0) {
-            guardarStorage();
-            render();
-          }
-        } catch (_) {}
-        event.target.value = "";
-      };
-      reader.readAsText(archivo, "utf-8");
+    return [];
+  } catch (e) { return []; }
+}
+function saveRows() { localStorage.setItem(STORAGE_KEY, JSON.stringify(rows)); }
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+function extractEmail(text) {
+  const m = String(text || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+  return m ? m[0] : "";
+}
+function mailChainUrl(r) {
+  const email = extractEmail(r.Contacto);
+  if (email) {
+    return "https://mail.google.com/mail/u/0/#search/" + encodeURIComponent(email);
+  }
+  const q = (r.Prospecto || r.Contacto || "").trim();
+  return "https://mail.google.com/mail/u/0/#search/" + encodeURIComponent(q);
+}
+function clearForm() {
+  ["editId","prospecto","contacto","ubicacion","asunto","accion","cotMonto"].forEach(function(id){ document.getElementById(id).value = ""; });
+  document.getElementById("fecha").value = todayISO();
+  document.getElementById("prioridad").value = "Media";
+  document.getElementById("contactado").value = "No";
+  ["visitaOk","diagOk","cotOk"].forEach(function(id){ document.getElementById(id).checked = false; });
+  ["visitaFecha","diagFecha","cotFecha"].forEach(function(id){ document.getElementById(id).value = ""; });
+  document.getElementById("formTitle").textContent = "Nuevo / Editar prospecto";
+}
+function saveProspecto() {
+  const prospecto = document.getElementById("prospecto").value.trim();
+  if (!prospecto) { alert("Escribe el nombre del prospecto."); return; }
+  const id = document.getElementById("editId").value || ("P-" + Date.now() + "-" + Math.random().toString(36).slice(2,6));
+  const item = {
+    id: id,
+    Prospecto: prospecto,
+    Contacto: document.getElementById("contacto").value.trim(),
+    Ubicacion: document.getElementById("ubicacion").value.trim(),
+    Asunto: document.getElementById("asunto").value.trim(),
+    Fecha: document.getElementById("fecha").value || todayISO(),
+    Prioridad: document.getElementById("prioridad").value,
+    Accion: document.getElementById("accion").value.trim(),
+    Contactado: document.getElementById("contactado").value,
+    hitos: {
+      visita: { ok: document.getElementById("visitaOk").checked, fecha: document.getElementById("visitaFecha").value || document.getElementById("fecha").value || todayISO() },
+      diagnostico: { ok: document.getElementById("diagOk").checked, fecha: document.getElementById("diagFecha").value || document.getElementById("fecha").value || todayISO() },
+      cotizacion: { ok: document.getElementById("cotOk").checked, fecha: document.getElementById("cotFecha").value || document.getElementById("fecha").value || todayISO(), monto: Number(document.getElementById("cotMonto").value || 0) }
     }
-
-    function render() {
-      const hoy = hoyISO();
-      const activos = items.filter(x => !x.hecho);
-      const vencidos = activos.filter(x => x.fecha && x.fecha < hoy);
-      const paraHoy = activos.filter(x => x.fecha === hoy);
-      const listos = items.filter(x => x.hecho);
-
-      document.getElementById("kpiActivos").textContent = activos.length;
-      document.getElementById("kpiVencidos").textContent = vencidos.length;
-      document.getElementById("kpiHoy").textContent = paraHoy.length;
-      document.getElementById("kpiListos").textContent = listos.length;
-
-      // Alertas
-      const urgentes = [...vencidos, ...paraHoy];
-      const panelAlertas = document.getElementById("panelAlertas");
-      const listaAlertas = document.getElementById("listaAlertas");
-      if (urgentes.length) {
-        panelAlertas.classList.remove("hidden");
-        listaAlertas.innerHTML = urgentes.map(u => `
-          <li class="bg-slate-950/80 border border-amber-400/40 rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
-            <div>
-              <span class="font-bold text-white">${escapar(u.prospecto)}</span>
-              <span class="text-sky-200/75">· ${escapar(u.accion)}</span>
-              <span class="ml-2 text-xs font-bold px-2 py-0.5 rounded-full ${u.fecha < hoy ? "bg-rose-500/25 text-rose-200" : "bg-orange-500/25 text-orange-200"}">
-                ${u.fecha < hoy ? "Vencido " + u.fecha : "Hoy"}
-              </span>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="marcarHecho('${u.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400">✓ Contactado</button>
-              <button type="button" onclick="posponerManana('${u.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-600 bg-slate-900 text-slate-200 hover:bg-slate-800">Mañana</button>
-            </div>
-          </li>
-        `).join("");
-
-        const firma = `${hoy}|${urgentes.map(u => u.id).join(",")}`;
-        if (alarmaOn && firma !== ultimaFirmaAlerta) {
-          ultimaFirmaAlerta = firma;
-          probarCampanilla();
-          if ("Notification" in window && Notification.permission === "granted") {
-            new Notification("Recordatorios de Prospectos", {
-              body: `Tienes ${urgentes.length} prospecto(s) por contactar hoy o vencidos.`
-            });
-          }
-        }
-      } else {
-        panelAlertas.classList.add("hidden");
-      }
-
-      // Filtrado
-      const q = (document.getElementById("buscar").value || "").trim().toLowerCase();
-      let filtrados = items.filter(x => {
-        if (filtroActual === "activos" && x.hecho) return false;
-        if (filtroActual === "listos" && !x.hecho) return false;
-        if (filtroActual === "alertas" && (x.hecho || !x.fecha || x.fecha > hoy)) return false;
-        if (q) {
-          const bolsa = `${x.prospecto} ${x.contacto} ${x.ubicacion} ${x.asunto} ${x.accion}`.toLowerCase();
-          if (!bolsa.includes(q)) return false;
-        }
-        return true;
-      });
-
-      filtrados.sort((a, b) => String(a.fecha || "9999").localeCompare(String(b.fecha || "9999")));
-
-      const cont = document.getElementById("listaProspectos");
-      if (!filtrados.length) {
-        cont.innerHTML = `<div class="text-center py-8 text-sm text-sky-200/60">No hay prospectos en esta vista. Agrega uno arriba.</div>`;
-        return;
-      }
-
-      cont.innerHTML = filtrados.map(r => {
-        const esVencido = !r.hecho && r.fecha && r.fecha < hoy;
-        const esHoy = !r.hecho && r.fecha === hoy;
-        const borde = esVencido ? "border-rose-400/50 bg-rose-950/35" : (esHoy ? "border-orange-400/50 bg-orange-950/30" : "border-cyan-500/20 bg-slate-950/55");
-        const prioColor = r.prioridad === "Alta" ? "bg-rose-500/25 text-rose-200" : (r.prioridad === "Media" ? "bg-orange-500/25 text-orange-200" : "bg-slate-700/70 text-slate-200");
-
-        return `
-          <div class="rounded-xl border ${borde} p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-bold text-white ${r.hecho ? "line-through text-slate-500" : ""}">${escapar(r.prospecto)}</span>
-                <span class="text-xs font-bold px-2 py-0.5 rounded-full ${prioColor}">${escapar(r.prioridad)}</span>
-                ${r.asunto ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200">${escapar(r.asunto)}</span>` : ""}
-                <span class="text-xs font-semibold text-sky-200/75">📅 ${escapar(r.fecha || "Sin fecha")}</span>
-              </div>
-              <div class="flex flex-wrap items-center gap-3 text-xs text-sky-200/70 mt-1">
-                ${r.ubicacion ? `<span>📌 ${escapar(r.ubicacion)}</span>` : ""}
-                ${r.contacto ? `<span>👤 ${escapar(r.contacto)}</span>` : ""}
-              </div>
-              <div class="text-sm text-slate-200 mt-1">${escapar(r.accion)}</div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <a href="${construirUrlCorreo(r)}" target="_blank" rel="noopener noreferrer" title="Abrir cadena en Gmail" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-cyan-400/40 bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30">✉</a>
-              <button type="button" onclick="marcarHecho('${r.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${r.hecho ? "bg-slate-700 text-slate-200" : "bg-emerald-500 text-slate-950 hover:bg-emerald-400"}">
-                ${r.hecho ? "Reabrir" : "✓ Contactado"}
-              </button>
-              <button type="button" onclick="editarProspecto('${r.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-600 bg-slate-900 text-slate-200 hover:bg-slate-800">Editar</button>
-              <button type="button" onclick="borrarProspecto('${r.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-rose-400/40 bg-rose-500/20 text-rose-200 hover:bg-rose-500/30">Borrar</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      cargar();
-      document.getElementById("fecha").value = hoyISO();
-      render();
+  };
+  const idx = rows.findIndex(function(r){ return r.id === id; });
+  if (idx >= 0) rows[idx] = item; else rows.unshift(item);
+  saveRows(); clearForm(); render();
+}
+function editRow(id) {
+  const r = rows.find(function(x){ return x.id === id; }); if (!r) return;
+  document.getElementById("editId").value = r.id;
+  document.getElementById("prospecto").value = r.Prospecto || "";
+  document.getElementById("contacto").value = r.Contacto || "";
+  document.getElementById("ubicacion").value = r.Ubicacion || "";
+  document.getElementById("asunto").value = r.Asunto || "";
+  document.getElementById("fecha").value = r.Fecha || todayISO();
+  document.getElementById("prioridad").value = r.Prioridad || "Media";
+  document.getElementById("accion").value = r.Accion || "";
+  document.getElementById("contactado").value = r.Contactado || "No";
+  const h = r.hitos || {};
+  document.getElementById("visitaOk").checked = !!(h.visita && h.visita.ok);
+  document.getElementById("visitaFecha").value = (h.visita && h.visita.fecha) || "";
+  document.getElementById("diagOk").checked = !!(h.diagnostico && h.diagnostico.ok);
+  document.getElementById("diagFecha").value = (h.diagnostico && h.diagnostico.fecha) || "";
+  document.getElementById("cotOk").checked = !!(h.cotizacion && h.cotizacion.ok);
+  document.getElementById("cotFecha").value = (h.cotizacion && h.cotizacion.fecha) || "";
+  document.getElementById("cotMonto").value = (h.cotizacion && h.cotizacion.monto) || "";
+  document.getElementById("formTitle").textContent = "Editando: " + r.Prospecto;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function quickToggleHito(id, key) {
+  const r = rows.find(function(x){ return x.id === id; }); if (!r) return;
+  r.hitos = r.hitos || { visita:{ok:false,fecha:r.Fecha}, diagnostico:{ok:false,fecha:r.Fecha}, cotizacion:{ok:false,fecha:r.Fecha,monto:0} };
+  r.hitos[key].ok = !r.hitos[key].ok;
+  if (r.hitos[key].ok && !r.hitos[key].fecha) r.hitos[key].fecha = todayISO();
+  saveRows(); render();
+}
+function deleteRow(id) {
+  if (!confirm("Eliminar este prospecto?")) return;
+  rows = rows.filter(function(r){ return r.id !== id; });
+  saveRows(); render();
+}
+function countHitos(r) {
+  const h = r.hitos || {};
+  return (h.visita && h.visita.ok ? 1 : 0) + (h.diagnostico && h.diagnostico.ok ? 1 : 0) + (h.cotizacion && h.cotizacion.ok ? 1 : 0);
+}
+function render() {
+  let totVis = 0, totDiag = 0, totCot = 0, abiertos = 0;
+  rows.forEach(function(r){ const h = r.hitos || {}; if (h.visita && h.visita.ok) totVis++; if (h.diagnostico && h.diagnostico.ok) totDiag++; if (h.cotizacion && h.cotizacion.ok) totCot++; if (countHitos(r) < 3) abiertos++; });
+  document.getElementById("kpis").innerHTML =
+    "<div class=\"kpi\"><div class=\"lbl\">Prospectos abiertos (&lt;3 hitos)</div><div class=\"val\">" + abiertos + "</div></div>" +
+    "<div class=\"kpi\"><div class=\"lbl\">Visitas a planta efectivas</div><div class=\"val\">" + totVis + "</div></div>" +
+    "<div class=\"kpi\"><div class=\"lbl\">Diagnosticos tecnicos efectivos</div><div class=\"val\">" + totDiag + "</div></div>" +
+    "<div class=\"kpi\"><div class=\"lbl\">Cotizaciones enviadas efectivas</div><div class=\"val\">" + totCot + "</div></div>";
+  const onlyOpen = document.getElementById("filtroAbiertos").checked;
+  const list = onlyOpen ? rows.filter(function(r){ return countHitos(r) < 3; }) : rows;
+  document.getElementById("tbody").innerHTML = list.map(function(r){
+    const h = r.hitos || {}; const c = countHitos(r);
+    const mailHref = esc(mailChainUrl(r));
+    return "<tr>" +
+      "<td><strong>" + esc(r.Prospecto) + "</strong><br><span class=\"sub\">" + esc(r.Ubicacion) + "</span></td>" +
+      "<td>" + esc(r.Contacto) + "</td>" +
+      "<td>" + esc(r.Asunto) + "<br><span class=\"sub\">" + esc(r.Accion) + "</span></td>" +
+      "<td>" + esc(r.Fecha) + "</td><td>" + esc(r.Prioridad) + "</td><td>" + esc(r.Contactado) + "</td>" +
+      "<td><span class=\"badge " + (h.visita && h.visita.ok ? "done" : "open") + "\" style=\"cursor:pointer\" onclick=\"quickToggleHito('" + r.id + "','visita')\">Visita " + (h.visita && h.visita.ok ? "OK" : ".") + "</span> " +
+      "<span class=\"badge " + (h.diagnostico && h.diagnostico.ok ? "done" : "open") + "\" style=\"cursor:pointer\" onclick=\"quickToggleHito('" + r.id + "','diagnostico')\">Diag " + (h.diagnostico && h.diagnostico.ok ? "OK" : ".") + "</span> " +
+      "<span class=\"badge " + (h.cotizacion && h.cotizacion.ok ? "done" : "open") + "\" style=\"cursor:pointer\" onclick=\"quickToggleHito('" + r.id + "','cotizacion')\">Cotiz " + (h.cotizacion && h.cotizacion.ok ? "OK" : ".") + "</span>" +
+      "<div class=\"sub\">" + c + "/3 completados</div></td>" +
+      "<td><div class=\"actions\">" +
+        "<a class=\"btn icon-btn\" href=\"" + mailHref + "\" target=\"_blank\" rel=\"noopener\" title=\"Abrir cadena de correos en Gmail\" aria-label=\"Abrir cadena de correos\">✉</a>" +
+        "<button onclick=\"editRow('" + r.id + "')\">Editar</button>" +
+        "<button onclick=\"deleteRow('" + r.id + "')\">Borrar</button>" +
+      "</div></td></tr>";
+  }).join("");
+}
+function esc(s) { return String(s || "").replace(/[&<>"']/g, function(m){ return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[m]; }); }
+function csvEscape(v) { const s = String(v == null ? "" : v); return (s.indexOf(",") >= 0 || s.indexOf("\"") >= 0 || s.indexOf("\n") >= 0) ? "\"" + s.replace(/"/g, "\"\"") + "\"" : s; }
+function downloadCSV(filename, lines) { const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); }
+function exportProspectosCSV() {
+  const headers = ["Prospecto","Contacto","Ubicacion","Asunto","Fecha","Prioridad","Accion","Contactado"];
+  const lines = [headers.join(",")];
+  rows.forEach(function(r){ lines.push(headers.map(function(h){ return csvEscape(r[h]); }).join(",")); });
+  const fname = "recordatorios_prospectos_" + todayISO() + ".csv";
+  downloadCSV(fname, lines);
+  alert("Exportados " + rows.length + " prospectos en " + fname + ". Subelo a Drive para actualizar el CSV maestro.");
+}
+function exportRadarRegistrosCSV() {
+  const headers = ["ID","Fecha","Prospecto","Contacto","Ubicacion","Tipo_Actividad","Asunto","Prioridad","Accion","Contactado","Monto_Cotizado","Etapa","Notas","Efectiva"];
+  const lines = [headers.join(",")];
+  const map = [["visita","visita a planta"],["diagnostico","diagnostico"],["cotizacion","cotizacion"]];
+  let count = 0;
+  rows.forEach(function(r){
+    const h = r.hitos || {};
+    map.forEach(function(pair){
+      const key = pair[0], label = pair[1], info = h[key]; if (!info || !info.ok) return;
+      const rec = [r.id, info.fecha || r.Fecha || "", r.Prospecto || "", r.Contacto || "", r.Ubicacion || "", label, r.Asunto || "", r.Prioridad || "", r.Accion || "", r.Contactado || "", key === "cotizacion" ? (info.monto || 0) : 0, label, "Exportado desde app Radar 2027", "Si"];
+      lines.push(rec.map(csvEscape).join(","));
+      count++;
     });
-  </script>
+  });
+  const fname = "registros_radar_2027_" + todayISO() + ".csv";
+  downloadCSV(fname, lines);
+  alert("Exportados " + count + " hitos efectivos en " + fname + " (listos para pegar en Datos_Radar).");
+}
+function detectDelimiter(text) {
+  const firstLine = (text.split(/\r?\n/)[0] || "");
+  const commas = (firstLine.match(/,/g) || []).length;
+  const semis = (firstLine.match(/;/g) || []).length;
+  return semis > commas ? ";" : ",";
+}
+function parseCSV(text) {
+  const delim = detectDelimiter(text);
+  const out = []; let row = [], cur = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (inQ) { if (ch === "\"" && next === "\"") { cur += "\""; i++; } else if (ch === "\"") inQ = false; else cur += ch; }
+    else { if (ch === "\"") inQ = true; else if (ch === delim) { row.push(cur); cur = ""; } else if (ch === "\n" || ch === "\r") { if (ch === "\r" && next === "\n") i++; row.push(cur); out.push(row); row = []; cur = ""; } else cur += ch; }
+  }
+  if (cur.length || row.length) { row.push(cur); out.push(row); }
+  return out.filter(function(r){ return r.some(function(c){ return String(c).trim() !== ""; }); });
+}
+function importCSV(ev) {
+  const file = ev.target.files && ev.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function() {
+    const cleanText = String(reader.result || "").replace(/^\uFEFF/, "");
+    const parsed = parseCSV(cleanText);
+    if (parsed.length < 2) { alert("El CSV no tiene filas de datos o no se pudo leer."); ev.target.value = ""; return; }
+    const headers = parsed[0].map(function(h){ return String(h).trim(); });
+    const idx = function(name){ return headers.findIndex(function(h){ return h.toLowerCase() === name.toLowerCase(); }); };
+    const iPros = idx("Prospecto"), iCont = idx("Contacto"), iUbic = idx("Ubicacion"), iAsun = idx("Asunto"), iFech = idx("Fecha"), iPrio = idx("Prioridad"), iAcc = idx("Accion"), iCd = idx("Contactado");
+    let added = 0;
+    for (let i = 1; i < parsed.length; i++) {
+      const c = parsed[i]; const prospecto = (c[iPros] || "").trim(); if (!prospecto) continue;
+      const fecha = (c[iFech] || "").trim() || todayISO(); const asunto = (c[iAsun] || "").trim(); const contactado = (c[iCd] || "").trim();
+      const esSi = /^s[ií]$/i.test(contactado); const low = asunto.toLowerCase();
+      if (rows.some(function(r){ return r.Prospecto === prospecto && r.Fecha === fecha && r.Asunto === asunto; })) continue;
+      rows.push({
+        id: "IMP-" + Date.now() + "-" + i,
+        Prospecto: prospecto, Contacto: (c[iCont] || "").trim(), Ubicacion: (c[iUbic] || "").trim(), Asunto: asunto, Fecha: fecha,
+        Prioridad: (c[iPrio] || "Media").trim(), Accion: (c[iAcc] || "").trim(), Contactado: contactado || "No",
+        hitos: {
+          visita: { ok: esSi && (low.indexOf("visita") >= 0 || low.indexOf("reuni") >= 0), fecha: fecha },
+          diagnostico: { ok: esSi && low.indexOf("diagn") >= 0, fecha: fecha },
+          cotizacion: { ok: esSi && low.indexOf("cotiz") >= 0, fecha: fecha, monto: 0 }
+        }
+      });
+      added++;
+    }
+    saveRows(); render(); alert("Importacion lista. Registros nuevos: " + added); ev.target.value = "";
+  };
+  reader.readAsText(file, "UTF-8");
+}
+clearForm(); render();
+</script>
 </body>
 </html>
